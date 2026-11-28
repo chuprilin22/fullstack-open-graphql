@@ -44,18 +44,20 @@ const Authors = (props) => {
           ))}
         </tbody>
       </table>
-      <h3>Set birth year</h3>
+      {props.loggedIn && <>
+      <h3>Set birthyear</h3>
       <form onSubmit={submit}>
-        <label htmlFor="author-name">Author</label>
-        <select id="author-name" value={name} onChange={(event) => setName(event.target.value)}>
+        <label htmlFor="author-name">name</label>
+        <select id="author-name" name="name" value={name} onChange={(event) => setName(event.target.value)}>
           <option value="">Select an author</option>
           {authors.map((author) => <option key={author.id} value={author.name}>{author.name}</option>)}
         </select>
-        <label htmlFor="author-born">Birth year</label>
+        <label htmlFor="author-born">born</label>
         <input id="author-born" type="number" value={born} onChange={(event) => setBorn(event.target.value)} />
-        <button type="submit">Update author</button>
+        <button type="submit">update author</button>
       </form>
       {editError && <p>Could not update author: {editError.message}</p>}
+      </>}
     </div>
   )
 }

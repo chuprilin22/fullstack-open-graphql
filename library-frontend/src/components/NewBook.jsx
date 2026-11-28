@@ -9,7 +9,7 @@ const NewBook = (props) => {
   const [genre, setGenre] = useState('')
   const [genres, setGenres] = useState([])
   const [addBook, { error }] = useMutation(ADD_BOOK, {
-    refetchQueries: ['AllAuthors', 'AllBooks'],
+    refetchQueries: ['AllAuthors', 'AllBooks', 'AllGenres'],
   })
 
   if (!props.show) {
