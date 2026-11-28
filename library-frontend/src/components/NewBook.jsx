@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useMutation } from '@apollo/client/react'
+import { ADD_BOOK } from '../queries'
 
 const NewBook = (props) => {
   const [title, setTitle] = useState('')
@@ -6,6 +8,9 @@ const NewBook = (props) => {
   const [published, setPublished] = useState('')
   const [genre, setGenre] = useState('')
   const [genres, setGenres] = useState([])
+  const [addBook, { error }] = useMutation(ADD_BOOK, {
+    refetchQueries: ['AllAuthors', 'AllBooks'],
+  })
 
   if (!props.show) {
     return null
@@ -14,7 +19,11 @@ const NewBook = (props) => {
   const submit = async (event) => {
     event.preventDefault()
 
-    console.log('add book...')
+    try {
+      await addBook({ variables: { title, author, published: Number(published), genres } })
+    } catch {
+      return
+    }
 
     setTitle('')
     setPublished('')
@@ -24,7 +33,8 @@ const NewBook = (props) => {
   }
 
   const addGenre = () => {
-    setGenres(genres.concat(genre))
+    if (!genre.trim()) return
+    setGenres(genres.concat(genre.trim()))
     setGenre('')
   }
 
@@ -32,29 +42,37 @@ const NewBook = (props) => {
     <div>
       <form onSubmit={submit}>
         <div>
-          title
+          <label htmlFor="book-title">title</label>
           <input
+            id="book-title"
+            required
             value={title}
             onChange={({ target }) => setTitle(target.value)}
           />
         </div>
         <div>
-          author
+          <label htmlFor="book-author">author</label>
           <input
+            id="book-author"
+            required
             value={author}
             onChange={({ target }) => setAuthor(target.value)}
           />
         </div>
         <div>
-          published
+          <label htmlFor="book-published">published</label>
           <input
+            id="book-published"
+            required
             type="number"
             value={published}
             onChange={({ target }) => setPublished(target.value)}
           />
         </div>
         <div>
+          <label htmlFor="book-genre">genre</label>
           <input
+            id="book-genre"
             value={genre}
             onChange={({ target }) => setGenre(target.value)}
           />
@@ -64,6 +82,7 @@ const NewBook = (props) => {
         </div>
         <div>genres: {genres.join(' ')}</div>
         <button type="submit">create book</button>
+        {error && <p>Could not add book: {error.message}</p>}
       </form>
     </div>
   )
