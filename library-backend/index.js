@@ -1,5 +1,6 @@
 const { ApolloServer } = require("@apollo/server")
 const { startStandaloneServer } = require("@apollo/server/standalone")
+const { randomUUID } = require("node:crypto")
 
 let authors = [
   {
@@ -93,19 +94,62 @@ let books = [
   },
 ]
 
-/*
-  you can remove the placeholder query once your first one has been implemented 
-*/
-
 const typeDefs = `
+  type Author {
+    name: String!
+    born: Int
+    bookCount: Int!
+    id: ID!
+  }
+
+  type Book {
+    title: String!
+    published: Int!
+    author: String!
+    genres: [String!]!
+    id: ID!
+  }
+
   type Query {
-    dummy: Int
+    bookCount: Int!
+    authorCount: Int!
+    allBooks(author: String, genre: String): [Book!]!
+    allAuthors: [Author!]!
+  }
+
+  type Mutation {
+    addBook(title: String!, author: String!, published: Int!, genres: [String!]!): Book!
+    editAuthor(name: String!, setBornTo: Int!): Author
   }
 `
 
 const resolvers = {
   Query: {
-    dummy: () => 0,
+    bookCount: () => books.length,
+    authorCount: () => authors.length,
+    allBooks: (_root, { author, genre }) => books.filter(
+      (book) => (!author || book.author === author) && (!genre || book.genres.includes(genre)),
+    ),
+    allAuthors: () => authors,
+  },
+  Author: {
+    bookCount: (author) => books.filter((book) => book.author === author.name).length,
+  },
+  Mutation: {
+    addBook: (_root, { title, author, published, genres }) => {
+      if (!authors.some((entry) => entry.name === author)) {
+        authors.push({ name: author, id: randomUUID() })
+      }
+      const book = { title, author, published, genres, id: randomUUID() }
+      books.push(book)
+      return book
+    },
+    editAuthor: (_root, { name, setBornTo }) => {
+      const author = authors.find((entry) => entry.name === name)
+      if (!author) return null
+      author.born = setBornTo
+      return author
+    },
   },
 }
 
